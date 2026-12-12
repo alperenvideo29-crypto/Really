@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlHaber - Son Dakika Haberler, Güncel Ekonomi ve Gündem</title>
+    <meta name="description" content="AlHaber - Türkiye ve dünyadan son dakika haberleri, ekonomi, spor, teknoloji ve güncel gelişmeler anında burada.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <!-- Üst Bilgi Barı (Tarih, Sosyal Medya, Canlı Durum) -->
+    <div class="top-utility-bar">
+        <div class="container utility-inner">
+            <div class="utility-left">
+                <span id="current-date">12 Aralık 2026 Cumartesi</span>
+                <span class="divider">|</span>
+                <span class="live-status"><span class="pulse-dot"></span> 7/24 OTOMATİK YAYIN</span>
+            </div>
+            <div class="utility-right">
+                <span id="last-updated-text">Son Güncelleme: Az önce</span>
+                <button id="manual-refresh-btn" class="refresh-btn" title="Haberleri Şimdi Yenile">↻ Yenile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana Header (Logo + Canlı Döviz ve Hava Durumu Widget'ı) -->
+    <header class="main-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand-logo" aria-label="AlHaber Ana Sayfa">
+                <img src="images/logo.png" alt="AlHaber Logo" class="logo-img" onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="brand-name">AL<span class="brand-accent">HABER</span></span>
+                    <span class="brand-tagline">HIZLI • DOĞRU • OTOMATİK</span>
+                </div>
+            </a>
+
+            <!-- Canlı Döviz Kurları & Hava Durumu Widget'ı -->
+            <div class="market-weather-widgets">
+                <div class="market-ticker">
+                    <div class="market-item">
+                        <span class="market-label">DOLAR</span>
+                        <span class="market-value" id="usd-rate">36,42</span>
+                        <span class="market-change up">▲ %0,34</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">EURO</span>
+                        <span class="market-value" id="eur-rate">39,18</span>
+                        <span class="market-change up">▲ %0,21</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">GRAM ALTIN</span>
+                        <span class="market-value" id="gold-rate">3.285</span>
+                        <span class="market-change up">▲ %0,68</span>
+                    </div>
+                    <div class="market-item hide-mobile">
+                        <span class="market-label">BIST 100</span>
+                        <span class="market-value" id="bist-rate">10.450</span>
+                        <span class="market-change down">▼ %0,15</span>
+                    </div>
+                </div>
+
+                <div class="weather-widget" id="weather-widget">
+                    <div class="weather-icon">⛅</div>
+                    <div class="weather-info">
+                        <span class="weather-city">İSTANBUL</span>
+                        <span class="weather-temp" id="weather-temp">14°C</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kategoriler Menüsü -->
+    <nav class="category-nav" aria-label="Ana Kategoriler">
+        <div class="container nav-inner">
+            <ul class="nav-list" id="category-menu">
+                <li><a href="#tumu" class="nav-link active" data-category="Tümü">ANA SAYFA</a></li>
+                <li><a href="#son-dakika" class="nav-link nav-breaking" data-category="Son Dakika">SON DAKİKA</a></li>
+                <li><a href="#gundem" class="nav-link" data-category="Gündem">GÜNDEM</a></li>
+                <li><a href="#ekonomi" class="nav-link" data-category="Ekonomi">EKONOMİ</a></li>
+                <li><a href="#spor" class="nav-link" data-category="Spor">SPOR</a></li>
+                <li><a href="#teknoloji" class="nav-link" data-category="Teknoloji">TEKNOLOJİ</a></li>
+                <li><a href="#dunya" class="nav-link" data-category="Dünya">DÜNYA</a></li>
+                <li><a href="#yasam" class="nav-link" data-category="Yaşam">YAŞAM</a></li>
+            </ul>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Haber ara..." aria-label="Haber ara">
+                <button id="search-btn" aria-label="Ara">🔍</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tam Genişlikte Kırmızı SON DAKİKA Kayan Yazı (Ticker) Bandı -->
+    <section class="breaking-ticker-bar" aria-label="Son Dakika Gelişmeleri">
+        <div class="container ticker-inner">
+            <div class="ticker-badge">
+                <span class="blink-dot"></span> SON DAKİKA
+            </div>
+            <div class="ticker-track-wrapper">
+                <div class="ticker-track" id="breaking-ticker-list">
+                    <!-- JS ile otomatik doldurulacak -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="container main-content">
+        <!-- Kategori Filtre Bilgisi (Sadece kategori seçildiğinde görünür) -->
+        <div id="active-filter-banner" class="filter-banner hidden">
+            <h2 id="active-filter-title">Kategori: Gündem</h2>
+            <button id="clear-filter-btn" class="clear-filter-btn">Tüm Haberlere Dön ✕</button>
+        </div>
+
+        <!-- Manşet ve Yan Manşetler Grid Yapısı -->
+        <section class="hero-grid" id="hero-section">
+            <!-- Sol: Büyük 15'li Numaralı Manşet Slider'ı -->
+            <div class="main-slider-container">
+                <div class="slider-viewport" id="main-slider-viewport">
+                    <!-- JS ile aktif slayt basılır -->
+                </div>
+                <button class="slider-arrow prev" id="slider-prev" aria-label="Önceki Manşet">❮</button>
+                <button class="slider-arrow next" id="slider-next" aria-label="Sonraki Manşet">❯</button>
+                <!-- 1-15 Numaralı Geçiş Butonları -->
+                <div class="slider-numbers" id="slider-numbers">
+                    <!-- JS ile 1..15 butonlar oluşturulur -->
+                </div>
+            </div>
+
+            <!-- Sağ: 3 Adet Öne Çıkan Sıcak Gelişme Kartı -->
+            <aside class="side-headlines" id="side-headlines">
+                <!-- JS ile 3 sıcak gelişme kartı basılır -->
+            </aside>
+        </section>
+
+        <!-- Hızlı Sıcak Gelişmeler Şeridi (4'lü Grid) -->
+        <section class="section-block" id="hot-strip-section">
+            <div class="section-header">
+                <h2 class="section-title"><span class="title-accent red"></span> ÖNE ÇIKAN SICAK GELİŞMELER</h2>
+                <span class="section-badge">ANLIK AKIŞ</span>
+            </div>
+            <div class="news-grid-4" id="hot-strip-grid">
+                <!-- JS ile doldurulur -->
+            </div>
+        </section>
+
+        <!-- Gündem ve Kategori Bazlı Haber Akışı (4'lü Grid) -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title" id="feed-section-title"><span class="title-accent navy"></span> GÜNDEM AKIŞI</h2>
+                <div class="category-pills" id="quick-pills">
+                    <button class="pill active" data-category="Tümü">Tümü</button>
+                    <button class="pill" data-category="Gündem">Gündem</button>
+                    <button class="pill" data-category="Ekonomi">Ekonomi</button>
+                    <button class="pill" data-category="Spor">Spor</button>
+                    <button class="pill" data-category="Teknoloji">Teknoloji</button>
+                    <button class="pill" data-category="Dünya">Dünya</button>
+                    <button class="pill" data-category="Yaşam">Yaşam</button>
+                </div>
+            </div>
+            <div class="news-grid-4" id="main-news-grid">
+                <!-- JS ile kategori bazlı haber kartları basılır -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <div class="footer-logo-row">
+                    <img src="images/logo.png" alt="AlHaber" class="footer-logo" onerror="this.style.display='none'">
+                    <span class="footer-title">ALHABER</span>
+                </div>
+                <p class="footer-desc">
+                    7/24 kesintisiz, yapay zeka destekli tam otomatik haber portalı. Güvenilir kaynaklardan derlenen son dakika gelişmeleri anında ekranınızda.
+                </p>
+            </div>
+            <div class="footer-links">
+                <h4>KATEGORİLER</h4>
+                <ul>
+                    <li><a href="#son-dakika" data-category="Son Dakika">Son Dakika</a></li>
+                    <li><a href="#gundem" data-category="Gündem">Gündem</a></li>
+                    <li><a href="#ekonomi" data-category="Ekonomi">Ekonomi</a></li>
+                    <li><a href="#spor" data-category="Spor">Spor</a></li>
+                    <li><a href="#teknoloji" data-category="Teknoloji">Teknoloji</a></li>
+                    <li><a href="#dunya" data-category="Dünya">Dünya</a></li>
+                    <li><a href="#yasam" data-category="Yaşam">Yaşam</a></li>
+                </ul>
+            </div>
+            <div class="footer-meta">
+                <h4>SİSTEM BİLGİSİ</h4>
+                <p>Yayın Modu: GitHub Pages + Otomatik RSS/AI Bot</p>
+                <p>Veri Kaynağı: Canlı RSS &amp; AI İçerik Motoru</p>
+                <p class="copyright">© 2026 AlHaber Medya Grubu. Tüm hakları saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

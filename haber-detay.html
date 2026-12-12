@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haber Detayı - AlHaber</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <!-- Üst Bilgi Barı -->
+    <div class="top-utility-bar">
+        <div class="container utility-inner">
+            <div class="utility-left">
+                <span id="current-date">12 Aralık 2026 Cumartesi</span>
+                <span class="divider">|</span>
+                <span class="live-status"><span class="pulse-dot"></span> 7/24 OTOMATİK YAYIN</span>
+            </div>
+            <div class="utility-right">
+                <a href="index.html" class="back-home-link">← Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana Header -->
+    <header class="main-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand-logo">
+                <img src="images/logo.png" alt="AlHaber Logo" class="logo-img" onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="brand-name">AL<span class="brand-accent">HABER</span></span>
+                    <span class="brand-tagline">HIZLI • DOĞRU • OTOMATİK</span>
+                </div>
+            </a>
+
+            <div class="market-weather-widgets">
+                <div class="market-ticker">
+                    <div class="market-item">
+                        <span class="market-label">DOLAR</span>
+                        <span class="market-value" id="usd-rate">36,42</span>
+                        <span class="market-change up">▲ %0,34</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">EURO</span>
+                        <span class="market-value" id="eur-rate">39,18</span>
+                        <span class="market-change up">▲ %0,21</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">GRAM ALTIN</span>
+                        <span class="market-value" id="gold-rate">3.285</span>
+                        <span class="market-change up">▲ %0,68</span>
+                    </div>
+                </div>
+                <div class="weather-widget">
+                    <div class="weather-icon">⛅</div>
+                    <div class="weather-info">
+                        <span class="weather-city">İSTANBUL</span>
+                        <span class="weather-temp" id="weather-temp">14°C</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kategoriler Menüsü -->
+    <nav class="category-nav">
+        <div class="container nav-inner">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">ANA SAYFA</a></li>
+                <li><a href="index.html?cat=Son%20Dakika" class="nav-link nav-breaking">SON DAKİKA</a></li>
+                <li><a href="index.html?cat=G%C3%BCndem" class="nav-link">GÜNDEM</a></li>
+                <li><a href="index.html?cat=Ekonomi" class="nav-link">EKONOMİ</a></li>
+                <li><a href="index.html?cat=Spor" class="nav-link">SPOR</a></li>
+                <li><a href="index.html?cat=Teknoloji" class="nav-link">TEKNOLOJİ</a></li>
+                <li><a href="index.html?cat=D%C3%BCnya" class="nav-link">DÜNYA</a></li>
+                <li><a href="index.html?cat=Ya%C5%9Fam" class="nav-link">YAŞAM</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Kırmızı SON DAKİKA Bandı -->
+    <section class="breaking-ticker-bar">
+        <div class="container ticker-inner">
+            <div class="ticker-badge">
+                <span class="blink-dot"></span> SON DAKİKA
+            </div>
+            <div class="ticker-track-wrapper">
+                <div class="ticker-track" id="breaking-ticker-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Haber Detay Grid Yapısı (Sol: Makale | Sağ: En Çok Okunanlar + Son Dakika Akışı) -->
+    <main class="container article-layout">
+        <article class="article-main" id="article-container">
+            <div class="breadcrumb">
+                <a href="index.html">Ana Sayfa</a> &rsaquo;
+                <span id="detail-category-crumb">Gündem</span>
+            </div>
+
+            <div class="article-badges">
+                <span class="category-badge" id="detail-category">GÜNDEM</span>
+                <span class="breaking-tag hidden" id="detail-breaking-badge">SON DAKİKA</span>
+                <span class="ai-verified-tag">✓ AI Özgünleştirilmiş İçerik</span>
+            </div>
+
+            <h1 class="article-title" id="detail-title">Haber Yükleniyor...</h1>
+
+            <p class="article-spot" id="detail-spot"></p>
+
+            <div class="article-meta-bar">
+                <div class="meta-left">
+                    <span><strong>Kaynak:</strong> <span id="detail-source">AlHaber Merkezi</span></span>
+                    <span class="divider">•</span>
+                    <span><strong>Yayınlanma:</strong> <span id="detail-time">--:--</span></span>
+                </div>
+                <div class="meta-right">
+                    <button class="share-btn" id="copy-link-btn">🔗 Bağlantıyı Kopyala</button>
+                </div>
+            </div>
+
+            <figure class="article-figure">
+                <img id="detail-image" src="" alt="Haber Görseli" class="article-hero-img">
+            </figure>
+
+            <div class="article-body" id="detail-content">
+                <!-- Paragraflar JS ile yüklenecek -->
+            </div>
+
+            <div class="article-tags" id="detail-tags"></div>
+        </article>
+
+        <!-- Sağ Yan Menü: En Çok Okunanlar ve Son Dakika Akışı -->
+        <aside class="article-sidebar">
+            <div class="sidebar-widget">
+                <h3 class="sidebar-title"><span class="title-accent red"></span> SON DAKİKA AKIŞI</h3>
+                <ul class="timeline-list" id="sidebar-breaking-list">
+                    <!-- JS ile dolacak -->
+                </ul>
+            </div>
+
+            <div class="sidebar-widget">
+                <h3 class="sidebar-title"><span class="title-accent navy"></span> EN ÇOK OKUNANLAR</h3>
+                <ol class="most-read-list" id="sidebar-most-read">
+                    <!-- JS ile dolacak -->
+                </ol>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <div class="footer-logo-row">
+                    <img src="images/logo.png" alt="AlHaber" class="footer-logo" onerror="this.style.display='none'">
+                    <span class="footer-title">ALHABER</span>
+                </div>
+                <p class="footer-desc">
+                    7/24 kesintisiz, yapay zeka destekli tam otomatik haber portalı.
+                </p>
+            </div>
+            <div class="footer-meta">
+                <h4>SİSTEM BİLGİSİ</h4>
+                <p>© 2026 AlHaber Medya Grubu. Tüm hakları saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
