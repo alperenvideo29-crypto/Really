@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum NewsStatus {
+  PENDING_REVIEW // Yapay zekâ işledi, editör onayını bekliyor
+  PUBLISHED      // Yayında
+  ARCHIVED       // Yayından kaldırıldı / arşivlendi
+  REJECTED       // Reddedildi
+}
+
+enum ImportanceLevel {
+  NORMAL
+  FEATURED       // Günün öne çıkanları
+  HEADLINE       // Ana manşet
+  BREAKING       // Son dakika
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         UserRole   @default(EDITOR)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  newsItems    NewsItem[]
+  auditLogs    SystemLog[]
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?
+  order       Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  newsItems   NewsItem[]
+  rssSources  RssSource[]
+}
+
+model RssSource {
+  id           String    @id @default(cuid())
+  name         String
+  url          String    @unique
+  isActive     Boolean   @default(true)
+  trustScore   Int       @default(70) // 0-100 güvenilirlik puanı
+  categoryId   String?
+  category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  lastFetched  DateTime?
+  lastError    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  newsItems    NewsItem[]
+}
+
+model NewsItem {
+  id              String          @id @default(cuid())
+  title           String
+  slug            String          @unique
+  summary         String          @db.Text
+  content         String          @db.Text
+  imageUrl        String?
+  imageLicenseOk  Boolean         @default(false) // Görsel kullanım izni kontrolü
+  youtubeUrl      String?         // İlişkili veya haber içi YouTube videosu
+  sourceName      String          // Kaynak adı (ör. AA, Resmi Kaynak veya RSS adı)
+  sourceUrl       String          // Orijinal haber bağlantısı
+  contentHash     String          @unique // Mükerrer haber engelleme için benzersiz imza
+  status          NewsStatus      @default(PENDING_REVIEW)
+  importance      ImportanceLevel @default(NORMAL)
+  isBreaking      Boolean         @default(false)
+  views           Int             @default(0)
+  reliabilityNote String?         @db.Text // Yapay zekâ doğrulama / kaynak notu
+  seoTitle        String?
+  seoDescription  String?         @db.Text
+  publishedAt     DateTime?
+  scheduledAt     DateTime?       // Haber yayın takvimi için ileri tarih
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  categoryId      String
+  category        Category        @relation(fields: [categoryId], references: [id])
+  rssSourceId     String?
+  rssSource       RssSource?      @relation(fields: [rssSourceId], references: [id], onDelete: SetNull)
+  authorId        String?
+  author          User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
+}
+
+model SystemSetting {
+  id                  String   @id @default("default")
+  autoFetchEnabled    Boolean  @default(true)  // Otomatik haber toplama açık/kapalı
+  autoPublishEnabled  Boolean  @default(false) // Güvenli mod: varsayılan kapalı (editör onayı)
+  minAutoPublishTrust Int      @default(85)    // Otomatik yayın için minimum güven puanı
+  aiSystemPrompt      String   @db.Text
+  updatedAt           DateTime @updatedAt
+}
+
+model SystemLog {
+  id        String   @id @default(cuid())
+  level     String   // INFO, WARN, ERROR
+  module    String   // RSS, AI_EDITOR, PUBLISHER, YOUTUBE, SOCIAL, AUTH
+  message   String   @db.Text
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
